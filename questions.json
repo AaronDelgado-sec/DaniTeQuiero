@@ -1,0 +1,114 @@
+[
+  {
+    "id": 1,
+    "title": "El comienzo de nuestra historia",
+    "boss": "El Guardián del Tiempo",
+    "question": "¿Qué día empezamos a salir?",
+    "options": [
+      "21/10/23",
+      "21/09/23",
+      "10/21/2023"
+    ],
+    "correct": [
+      "A",
+      "C"
+    ]
+  },
+  {
+    "id": 2,
+    "title": "El primer anillo",
+    "boss": "El Señor de la Medianoche",
+    "question": "¿A qué hora exacta te di el primer anillo?",
+    "options": [
+      "22",
+      "20",
+      "17"
+    ],
+    "correct": [
+      "A"
+    ]
+  },
+  {
+    "id": 3,
+    "title": "El primer mensaje",
+    "boss": "El Guardián de los Mensajes",
+    "question": "¿Qué día te escribí el primer mensaje?",
+    "options": [
+      "18/08",
+      "15/09",
+      "19/08"
+    ],
+    "correct": [
+      "A"
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Lo que más me enamora de ti",
+    "boss": "El Protector del Corazón",
+    "question": "¿Qué es lo que más me gusta físicamente de ti?",
+    "options": [
+      "Ojos",
+      "Tetas",
+      "Manos"
+    ],
+    "correct": [
+      "A"
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Nuestra primera noche juntos",
+    "boss": "El Guardián de los Sueños",
+    "question": "¿Cuándo dormimos juntos por primera vez?",
+    "options": [
+      "Calpe",
+      "Cercedilla",
+      "Apagón"
+    ],
+    "correct": [
+      "A"
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Nuestro primer «te quiero»",
+    "boss": "El Guardián de los Recuerdos",
+    "question": "¿Dónde te dije «te quiero» por primera vez?",
+    "options": [
+      "Teléfono",
+      "Escaleras",
+      "Casa"
+    ],
+    "correct": [
+      "B"
+    ]
+  },
+  {
+    "id": 7,
+    "title": "El reto de la puntualidad",
+    "boss": "El Guardián de las Horas",
+    "question": "¿Quién es más impuntual?",
+    "options": [
+      "Alba",
+      "Dani"
+    ],
+    "correct": [
+      "A"
+    ]
+  },
+  {
+    "id": 8,
+    "title": "El último recuerdo",
+    "boss": "El Dragón del Amor Eterno",
+    "question": "¿Dónde perdí la virginidad?",
+    "options": [
+      "Móstoles",
+      "Escaleras de tu casa",
+      "Tu casa"
+    ],
+    "correct": [
+      "B"
+    ]
+  }
+]
