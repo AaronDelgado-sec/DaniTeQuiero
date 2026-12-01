@@ -1,0 +1,36 @@
+Native GL: b'OpenGL ES 3.2 Mesa 25.0.7-2' b'llvmpipe (LLVM 19.1.7, 256 bits)'
+Both GLSL ES 3.00 programs compiled and linked.
+Rendered 3d-bedroom.json 398 meshes; no GL errors
+Rendered 3d-chair-grab.json 386 meshes; no GL errors
+Rendered 3d-head-new-back-clay.json 3 meshes; no GL errors
+Rendered 3d-head-new-back.json 6 meshes; no GL errors
+Rendered 3d-head-new-bottom-clay.json 3 meshes; no GL errors
+Rendered 3d-head-new-bottom.json 6 meshes; no GL errors
+Rendered 3d-head-new-front-clay.json 3 meshes; no GL errors
+Rendered 3d-head-new-front.json 6 meshes; no GL errors
+Rendered 3d-head-new-profile-left-clay.json 3 meshes; no GL errors
+Rendered 3d-head-new-profile-left.json 6 meshes; no GL errors
+Rendered 3d-head-new-profile-right-clay.json 3 meshes; no GL errors
+Rendered 3d-head-new-profile-right.json 6 meshes; no GL errors
+Rendered 3d-head-new-quarter-left-clay.json 3 meshes; no GL errors
+Rendered 3d-head-new-quarter-left.json 6 meshes; no GL errors
+Rendered 3d-head-new-quarter-right-clay.json 3 meshes; no GL errors
+Rendered 3d-head-new-quarter-right.json 6 meshes; no GL errors
+Rendered 3d-head-new-top-clay.json 3 meshes; no GL errors
+Rendered 3d-head-new-top.json 6 meshes; no GL errors
+Rendered 3d-head-old-front-clay.json 3 meshes; no GL errors
+Rendered 3d-head-old-front.json 6 meshes; no GL errors
+Rendered 3d-head-old-profile-right-clay.json 3 meshes; no GL errors
+Rendered 3d-head-old-profile-right.json 6 meshes; no GL errors
+Rendered 3d-head-old-quarter-right-clay.json 3 meshes; no GL errors
+Rendered 3d-head-old-quarter-right.json 6 meshes; no GL errors
+Rendered 3d-head-room-old.json 398 meshes; no GL errors
+Rendered 3d-monitor.json 386 meshes; no GL errors
+Rendered 3d-mouse.json 386 meshes; no GL errors
+Rendered 3d-phone-exit.json 398 meshes; no GL errors
+Rendered 3d-phone.json 398 meshes; no GL errors
+Rendered 3d-seated.json 386 meshes; no GL errors
+Rendered 3d-sit.json 386 meshes; no GL errors
+Rendered 3d-stand.json 386 meshes; no GL errors
+Rendered 3d-store.json 398 meshes; no GL errors
+Rendered 3d-walk.json 386 meshes; no GL errors

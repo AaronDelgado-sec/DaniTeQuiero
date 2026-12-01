@@ -30,7 +30,7 @@ for j,y in enumerate(yvals):
 add('shirt_shell',v,faces(len(yvals),len(theta)),uv,'#ffffff','character-shirt')
 # Texture directly maps the real printed rectangle to the curved garment, not a floating plane.
 W,H=1024,768;Y,X=np.mgrid[0:H,0:W];u=X/(W-1);t=(u*2-1)*np.pi;y=.28-(Y/(H-1))*.554;w=f[0](y);x=w*np.sin(t);rng=np.random.default_rng(42);c=np.zeros((H,W,3))+[42,39,41];c+=((np.sin(t*7+y*13)*2+np.sin(t*4-y*30)*1.5)+rng.normal(0,.6,(H,W)))[...,None];
-source=Image.open(R/'assets/shirt-print.jpg').convert('RGB').resize((512,512),Image.Resampling.LANCZOS);tex=np.array(source);sx=np.clip(((x+.148)/.296*511).astype(int),0,511);sy=np.clip(((.110-y)/.290*511).astype(int),0,511);mask=(abs(x)<.148)&(y<.110)&(y>-.180)&(np.cos(t)>.2);c[mask]=tex[sy[mask],sx[mask]];Image.fromarray(np.uint8(np.clip(c,0,255))).save(R/'assets/character-shirt.jpg',quality=95)
+source=Image.open(R/'assets/shirt-print.jpg').convert('RGB').resize((512,512),Image.Resampling.LANCZOS);tex=np.array(source);sx=np.clip(((x+.136)/.272*511).astype(int),0,511);sy=np.clip(((.167-y)/.390*511).astype(int),0,511);mask=(abs(x)<.136)&(y<.167)&(y>-.223)&(np.cos(t)>.2);c[mask]=tex[sy[mask],sx[mask]];Image.fromarray(np.uint8(np.clip(c,0,255))).save(R/'assets/character-shirt.jpg',quality=95)
 # Sneakers use a rounded footprint with separate midsole, upper and toe panel. Long axis +Z.
 # For each cross section: z, width, bottom, top. Feet local origin is the ankle.
 sections=np.array([[-.14,0,-.075,-.075],[-.126,.065,-.086,.034],[-.09,.100,-.090,.061],[-.025,.105,-.090,.075],[.052,.106,-.090,.067],[.119,.112,-.090,.039],[.174,.102,-.087,.014],[.207,.065,-.080,-.004],[.218,0,-.067,-.067]])

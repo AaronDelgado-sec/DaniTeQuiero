@@ -1,0 +1,13 @@
+Native GL: b'OpenGL ES 3.2 Mesa 25.0.7-2' b'llvmpipe (LLVM 19.1.7, 256 bits)'
+Both GLSL ES 3.00 programs compiled and linked.
+Rendered 3d-bedroom.json 398 meshes; no GL errors
+Rendered 3d-chair-grab.json 386 meshes; no GL errors
+Rendered 3d-monitor.json 386 meshes; no GL errors
+Rendered 3d-mouse.json 386 meshes; no GL errors
+Rendered 3d-phone-exit.json 398 meshes; no GL errors
+Rendered 3d-phone.json 398 meshes; no GL errors
+Rendered 3d-seated.json 386 meshes; no GL errors
+Rendered 3d-sit.json 386 meshes; no GL errors
+Rendered 3d-stand.json 386 meshes; no GL errors
+Rendered 3d-store.json 398 meshes; no GL errors
+Rendered 3d-walk.json 386 meshes; no GL errors

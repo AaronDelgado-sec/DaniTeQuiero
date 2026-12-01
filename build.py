@@ -1,6 +1,13 @@
 from pathlib import Path
 import base64,json,re
 root=Path(__file__).parent
+# Fail fast if required scene images or web scripts are missing, including character-eye.
+from PIL import Image
+required=re.search(r"const names=(\[[^;]+?\]);",(root/'src/intro.js').read_text()).group(1)
+for name in re.findall(r"'([^']+)'",required):
+ f=root/'assets'/f'{name}.jpg'
+ if not f.is_file(): raise FileNotFoundError(f)
+ with Image.open(f) as im: im.verify()
 html=(root/'index.html').read_text()
 html=html.replace('<link rel="stylesheet" href="src/style.css">','<style>'+ (root/'src/style.css').read_text()+'</style>')
 assets={n:'data:image/png;base64,'+base64.b64encode((root/f'assets/{n}-sprites.png').read_bytes()).decode() for n in ('chica','chico')}

@@ -1,0 +1,13 @@
+bedroom bed 398
+phone phoneIn 398
+phone-exit phoneOut 398
+store store 398
+stand stand 386
+walk walk 386
+chair-grab sit 386
+sit sit 386
+seated sit 386
+monitor monitor 386
+mouse click 386
+Chat playback, simulated active seconds at ×1: 49.8
+PASS: timeline integration with recording renderer; not a WebGL test.

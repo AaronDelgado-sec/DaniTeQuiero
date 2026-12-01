@@ -1,3 +1,7 @@
+# Edición experimental con referencias fotográficas
+
+Consulta [ESTUDIO-FOTOGRAFICO.md](ESTUDIO-FOTOGRAFICO.md) para los cambios, pruebas y límites de esta edición. Este informe prevalece sobre los informes históricos. Las texturas derivadas de las fotos reales pueden permitir reconocer a la persona: mantener el proyecto privado.
+
 # Actualización: estudio 3D integrado (parcial)
 
 Consultar [ESTUDIO-3D.md](ESTUDIO-3D.md) para el estado, los recursos, las pruebas y las limitaciones. Se conserva el juego 2D original.
@@ -34,3 +38,6 @@ Consulta PRUEBAS.md. Esta es una entrega parcial: la calidad del rostro, el cabe
 
 ### Actualización del selector
 El intervalo de jefes se configura en `src/core.js` con `BOSS_INTERVAL = 20`. Después de editar el código, ejecutar `python build.py` para regenerar `Nuestra-historia.html`. Mantener la carpeta `.git` local al reemplazar los archivos y recargar la web con Ctrl+F5 tras publicar.
+
+### Edición de forma craneofacial
+La modificación exclusiva de cabeza se documenta en `MEJORAS-CABEZA.md`. El GLB activo y su versión embebida están sincronizados. La deformación se reproduce sobre el GLB original de la edición Agarre con `refine_head_shape.py`; no aplicar de nuevo al GLB actual. El dormitorio GLB de pose sigue siendo una instantánea histórica.

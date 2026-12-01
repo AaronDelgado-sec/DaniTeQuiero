@@ -1,0 +1,5 @@
+PASS GLB runtime bytes match editable asset: personaje-cabeza-estudio
+PASS GLB runtime bytes match editable asset: mano-agarre-estudio
+PASS GLB runtime bytes match editable asset: vestimenta-estudio
+PASS 2 blink morph meshes; finite geometry at five blend weights; head skin and clip present (not a complete body rig).
+PASS grip and clothing geometry, valid indices and finite positions.

@@ -1,0 +1,3 @@
+Native GL: b'OpenGL ES 3.2 Mesa 25.0.7-2' b'llvmpipe (LLVM 19.1.7, 256 bits)'
+Both GLSL ES 3.00 programs compiled and linked.
+Rendered 3d-bedroom.json 398 meshes; no GL errors

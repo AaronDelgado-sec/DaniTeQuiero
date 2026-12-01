@@ -49,6 +49,7 @@ def dynamic_vao(m):
  for idx,n,off in [(0,3,0),(1,3,12),(2,2,24)]:EnableVertexAttribArray(idx);VertexAttribPointer(idx,n,0x1406,0,32,P(off))
  ib=gen(GenBuffers);BindBuffer(0x8893,ib);BufferData(0x8893,i.nbytes,i.ctypes.data,0x88E4);return vao,len(i)
 for path in sorted((root/'capturas').glob('3d-*.json')):
+ if len(sys.argv)>1 and path.stem not in sys.argv[1:]: continue
  D=json.loads(path.read_text());cam=D['cam'];objects=D['objects'];
  for o in objects:
   if o.get('dynamic'):vaos[o['kind']]=dynamic_vao(o['dynamic'])

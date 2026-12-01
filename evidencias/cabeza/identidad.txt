@@ -1,0 +1,32 @@
+Archivos del ZIP original idénticos: 128
+Cambios en archivos originales:
+sw.js
+modelos/personaje-cabeza-estudio.glb
+index.html
+capturas/3d-monitor.png
+capturas/3d-sit.png
+capturas/3d-stand.png
+capturas/boss-7.png
+capturas/boss-8.png
+capturas/boss-3.png
+capturas/boss-2.png
+capturas/nuestra-final.png
+capturas/selector-corregido.png
+capturas/3d-phone.png
+capturas/3d-store.png
+capturas/boss-4.png
+capturas/3d-bedroom.png
+capturas/boss-6.png
+capturas/nuestra-run.png
+capturas/3d-phone-exit.png
+capturas/intro-chat-complete.png
+capturas/3d-chair-grab.png
+capturas/boss-1.png
+capturas/3d-walk.png
+capturas/3d-mouse.png
+capturas/boss-5.png
+capturas/3d-seated.png
+capturas/nuestra-question.png
+capturas/nuestra-menu.png
+src/character-head.js
+Nuestra-historia.html

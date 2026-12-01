@@ -1,0 +1,6 @@
+Native GL: b'OpenGL ES 3.2 Mesa 25.0.7-2' b'llvmpipe (LLVM 19.1.7, 256 bits)'
+Both GLSL ES 3.00 programs compiled and linked.
+Rendered 3d-head-new-front-clay.json 3 meshes; no GL errors
+Rendered 3d-head-new-front.json 6 meshes; no GL errors
+Rendered 3d-head-new-profile-right-clay.json 3 meshes; no GL errors
+Rendered 3d-head-new-quarter-right.json 6 meshes; no GL errors

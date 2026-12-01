@@ -5,9 +5,10 @@ clipped against an expanded body collider and tested independently in the scene.
 from pathlib import Path
 import numpy as np,json,base64,struct
 from skimage.measure import marching_cubes
+from scipy.interpolate import PchipInterpolator
 import trimesh
 R=Path(__file__).parent
-step=.0025;lo=np.array([.019,-.196,-.066]);hi=np.array([.201,.014,.101]);N=np.ceil((hi-lo)/step).astype(int)+1
+step=.0026;lo=np.array([.005,-.535,-.175]);hi=np.array([.420,.055,.140]);N=np.ceil((hi-lo)/step).astype(int)+1
 xyz=np.stack(np.meshgrid(*(lo[i]+np.arange(N[i])*step for i in range(3)),indexing='ij'),axis=-1).astype(np.float32)
 def ell(c,r):
     p=xyz-np.array(c);r=np.array(r);k0=np.linalg.norm(p/r,axis=-1);k1=np.linalg.norm(p/(r*r),axis=-1);return k0*(k0-1)/np.maximum(k1,1e-8)
@@ -15,18 +16,39 @@ def capsule(a,b,r0,r1):
     a=np.array(a);b=np.array(b);d=b-a;t=np.clip(np.sum((xyz-a)*d,axis=-1)/np.dot(d,d),0,1);p=xyz-a-t[...,None]*d;return np.linalg.norm(p,axis=-1)-(r0+(r1-r0)*t)
 def smoothmin(a,b,k=.003):
     h=np.clip(.5+.5*(b-a)/k,0,1);return b*(1-h)+a*h-k*h*(1-h)
-# Hand has a distinct heel, thenar eminence, knuckle ridge and four separated curved fingers.
-f=ell([.143,-.132,.052],[.036,.048,.029]);f=smoothmin(f,ell([.128,-.078,.049],[.027,.058,.024]),.007);f=smoothmin(f,ell([.147,-.151,.060],[.031,.029,.026]),.006)
+# Palm and forearm are a single surface, with a continuous tapered wrist.
+heel=np.array([.139,-.143,.038]); wrist=np.array([.168,-.195,.021]); axis=(wrist-heel)/np.linalg.norm(wrist-heel)
+f=ell([.119,-.095,.041],[.025,.052,.021]); f=smoothmin(f,ell([.133,-.128,.040],[.028,.034,.023]),.007)
+f=smoothmin(f,ell(heel,[.026,.028,.022]),.006)
+f=smoothmin(f,capsule(heel,wrist,.023,.022),.005)
+# Anatomical forearm: wrist narrower, belly enlarges progressively toward elbow.
+# Distances in phone-local units, multiplied by .78 in the runtime scene.
+# Single smooth radius field, no succession of bulbous capsule ends.
+lengths=np.array([-.030,0,.045,.105,.177,.245,.301,.348,.365]); radii=np.array([.024,.022,.026,.041,.054,.064,.059,.038,0.001]);
+a=xyz-wrist; d=np.sum(a*axis,axis=-1); dc=np.clip(d,lengths[0],lengths[-1]);
+side=np.cross(axis,[0,0,1.]);side/=np.linalg.norm(side);other=np.cross(axis,side)
+r=PchipInterpolator(lengths,radii)(dc); x=np.sum(a*side,axis=-1);z=np.sum(a*other,axis=-1)
+arm=np.sqrt(x*x+(z/.86)**2+(d-dc)**2)-r
+f=smoothmin(f,arm,.008)
+# Four separate digits along the rear surface; gently curl in toward phone center.
 for i in range(4):
-    y=-.119+i*.027;length=[.069,.083,.086,.073][i];r=[.0092,.0100,.0105,.0100][i];pts=[[.133,y,.044],[.107,y+.001,.046],[.076,y+.005,.040],[.133-length,y+.011,.034]]
-    for j in range(len(pts)-1):f=smoothmin(f,capsule(pts[j],pts[j+1],r*(1-.05*j),r*(1-.10*(j+1))),.004 if j==0 else .0025)
-# thumb curved naturally around side onto front glass, with continuous webbing at base.
-pts=[[.132,-.052,.045],[.132,-.033,.015],[.116,-.020,-.016],[.103,-.012,-.037],[.078,-.020,-.038],[.057,-.030,-.035]]
-for j in range(len(pts)-1):f=smoothmin(f,capsule(pts[j],pts[j+1],[.018,.015,.013,.012,.011][j],[.015,.013,.012,.011,.0095][j]),.004)
+    y=[-.126,-.097,-.068,-.039][i];end=[.065,.038,.025,.043][i];r=[.0087,.0100,.0105,.0096][i]
+    pts=[[.119,y-.008,.043],[.103,y,.043],[.079,y+.006,.036],[end,y+.010,.032]]
+    for j in range(3): f=smoothmin(f,capsule(pts[j],pts[j+1],r*(1-.055*j),r*(1-.075*(j+1))),.004 if j==0 else .002)
+# Thumb is opposed to fingers, tucked against the side of the phone, not erect.
+f=smoothmin(f,ell([.117,-.092,.020],[.016,.027,.017]),.005)
+pts=[[.120,-.100,.018],[.107,-.080,-.008],[.099,-.064,-.032],[.080,-.052,-.033],[.062,-.046,-.031]]
+rr=[.012,.011,.010,.0095,.0085]
+for j in range(4):f=smoothmin(f,capsule(pts[j],pts[j+1],rr[j],rr[j+1]),.0035)
 # Keep a submillimetre safety margin relative to the conservative test collider.
 q=np.abs(xyz)-np.array([.09,.155,.021]);sd=np.linalg.norm(np.maximum(q,0),axis=-1)+np.minimum(np.max(q,axis=-1),0);f=np.maximum(f,.0016-sd)
 v,faces,_,_=marching_cubes(f,level=0,spacing=(step,)*3,allow_degenerate=False);v+=lo
-mesh=trimesh.Trimesh(v,faces,process=True);mesh.fix_normals();parts=mesh.split(only_watertight=False);assert len(parts)==1,[(len(p.vertices),len(p.faces)) for p in parts];assert mesh.is_watertight;assert len(mesh.vertices)<65536
+mesh=trimesh.Trimesh(v,faces,process=True);trimesh.smoothing.filter_taubin(mesh, lamb=.45, nu=.48, iterations=10);
+# Preserve exact safety clearance after smoothing.
+verts=mesh.vertices.copy(); half=np.array([.09,.155,.021]); q=np.abs(verts)-half; sd=np.linalg.norm(np.maximum(q,0),axis=-1)+np.minimum(np.max(q,axis=-1),0); bad=sd<.0016;
+for vi in np.flatnonzero(bad):
+    vq=verts[vi]; j=int(np.argmax(np.abs(vq)-half)); vq[j]=np.sign(vq[j])*(half[j]+.0016);
+mesh.vertices=verts;mesh.fix_normals();parts=mesh.split(only_watertight=False);assert len(parts)==1,[(len(p.vertices),len(p.faces)) for p in parts];assert mesh.is_watertight;assert len(mesh.vertices)<65536
 v=np.asarray(mesh.vertices,np.float32);n=np.asarray(mesh.vertex_normals,np.float32);idx=np.asarray(mesh.faces,np.uint16).flatten();uv=np.zeros((len(v),2),np.float32)
 # Actual GLB used at runtime; static grip study, not a fully articulated hand rig.
 buf=bytearray();views=[];access=[]
@@ -42,3 +64,7 @@ j=json.dumps(g,separators=(',',':')).encode();j+=b' '*((-len(j))%4);buf+=b'\0'*(
 js="""'use strict';\n// Generated by build_grip_mesh.py; same GLB data as the editable asset.\nwindow.DaniGripAsset=(()=>{let raw=atob('"""+base64.b64encode(glb).decode()+"""'),b=Uint8Array.from(raw,c=>c.charCodeAt(0)),length=new DataView(b.buffer).getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(b.subarray(20,20+length))),base=28+length;function read(i){let a=doc.accessors[i],v=doc.bufferViews[a.bufferView],T=a.componentType===5123?Uint16Array:Float32Array;return new T(b.buffer,base+v.byteOffset,a.count*({SCALAR:1,VEC2:2,VEC3:3}[a.type]));}let p=read(0),n=read(1),uv=read(2),idx=read(3),v=new Float32Array(p.length/3*8);for(let i=0;i<p.length/3;i++){v.set(p.subarray(i*3,i*3+3),i*8);v.set(n.subarray(i*3,i*3+3),i*8+3);v.set(uv.subarray(i*2,i*2+2),i*8+6);}return {v,idx};})();\n"""
 (R/'src'/'character-grip.js').write_text(js)
 print('Continuous grip:',len(v),'vertices',len(idx)//3,'triangles,',len(parts),'connected mesh')
+
+# Also regenerate the independent relaxed/desk hand and its click morph.
+import subprocess,sys
+subprocess.run([sys.executable,str(R/"build_free_hand.py")],check=True)
