@@ -4,9 +4,6 @@ from playwright.sync_api import sync_playwright
 import json,re
 root=Path(__file__).resolve().parents[1]
 html=(root/'Nuestra-historia.html').read_text()
-# Canvas drawing is blocked by this sandbox; stub only visual sprite/draw routines.
-html=re.sub(r'^function sprite\(.*$', 'function sprite(){}',html,flags=re.M)
-a=html.index('function draw(){'); b=html.index('function loop(now)',a);html=html[:a]+'function draw(){}\n'+html[b:]
 seed={'nuestra-historia-intro-3d-v5':'done','nuestra-historia-save-final':json.dumps({'version':1,'p':{'character':'chico','boss':5,'elapsed':20,'lives':4}}),'unrelated':'preserve'}
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])

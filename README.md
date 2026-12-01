@@ -25,3 +25,6 @@ Los recuerdos, avatares, capturas y claves del cuestionario se incluyen localmen
 
 ## Validación
 Consulta PRUEBAS.md. Esta es una entrega parcial: la calidad del rostro, el cabello, las manos y las animaciones no cumple todavía la fidelidad profesional exigida. No está certificada la ausencia global de clipping, el rigging completo ni la reproducción en WebGL 2 real del navegador.
+
+### Actualización del selector
+El intervalo de jefes se configura en `src/core.js` con `BOSS_INTERVAL = 20`. Después de editar el código, ejecutar `python build.py` para regenerar `Nuestra-historia.html`. Mantener la carpeta `.git` local al reemplazar los archivos y recargar la web con Ctrl+F5 tras publicar.
