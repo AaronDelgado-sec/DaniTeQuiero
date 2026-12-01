@@ -1,0 +1,8 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');global.window=global;
+for(const f of ['character-head','character-grip','character-clothes'])eval(fs.readFileSync('src/'+f+'.js','utf8'));
+for(const [script,model] of [['character-head','personaje-cabeza-estudio'],['character-grip','mano-agarre-estudio'],['character-clothes','vestimenta-estudio']]){const source=fs.readFileSync('src/'+script+'.js','utf8'),binary=Buffer.from(source.match(/atob\('([A-Za-z0-9+/=]+)'\)/)[1],'base64');assert(binary.equals(fs.readFileSync('modelos/'+model+'.glb')));const header=binary.readUInt32LE(12),doc=JSON.parse(binary.toString('utf8',20,20+header));assert.equal(doc.asset.version,'2.0');for(const m of doc.meshes)assert(m.primitives.length);console.log('PASS GLB runtime bytes match editable asset:',model);}
+assert.equal(DaniHeadAsset.doc.skins.length,1);assert.equal(DaniHeadAsset.doc.skins[0].joints.length,1);assert.equal(DaniHeadAsset.doc.animations.length,1);
+let count=0;for(const p of DaniHeadAsset.parts){assert(p.v.every(Number.isFinite));assert(p.idx.every(i=>i<p.v.length/8));if(p.morph){count++;for(let b of [0,.25,.5,.75,1]){let m=DaniHeadAsset.mesh(p,b);assert(m.v.every(Number.isFinite));assert.equal(m.v.length,p.v.length);}assert(DaniHeadAsset.mesh(p,1).v.some((x,i)=>x!==p.v[i]));}}
+assert.equal(count,8);console.log('PASS 8 blink morph meshes; finite geometry at five blend weights; head skin and clip present (not a complete body rig).');
+for(const p of [DaniGripAsset,...DaniClothesAsset]){assert(p.v.every(Number.isFinite));assert(p.idx.every(i=>i<p.v.length/8));}console.log('PASS grip and clothing geometry, valid indices and finite positions.');

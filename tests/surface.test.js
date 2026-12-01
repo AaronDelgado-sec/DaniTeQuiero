@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict');global.window=global;
-const ctx=new Proxy({measureText:t=>({width:t.length*11}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});global.document={createElement:()=>({getContext:()=>ctx})};for(const f of ['webgl3d','conversation','scene3d'])eval(fs.readFileSync('src/'+f+'.js','utf8'));
+const ctx=new Proxy({measureText:t=>({width:t.length*11}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});global.document={createElement:()=>({getContext:()=>ctx})};for(const f of ['webgl3d','conversation','character-head','character-grip','character-clothes','scene3d'])eval(fs.readFileSync('src/'+f+'.js','utf8'));
 Bedroom3D.Scene.prototype.faceArt=function(){return null}; const scene=new Bedroom3D.Scene({texture:()=>({}),upload(){}},{});const {geometry,pt,sub,cross}=History3D;let count=0,triangles=0,meshCount=0,fail=[],meshes={};
 function local(m,p){let d=p.map((v,i)=>v-m[12+i]);return [0,1,2].map(j=>d.reduce((s,v,i)=>s+v*m[j*4+i],0));}
 // SAT triangle against a conservative box, shrinking the boundary by 0.2 mm to ignore touching.

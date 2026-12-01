@@ -1,3 +1,11 @@
+# Resultados actuales del estudio 3D
+
+Consultar [ESTUDIO-3D.md](ESTUDIO-3D.md) y `evidencias/estudio-3d/` para las pruebas de esta entrega parcial.
+
+---
+
+## Historial de pruebas de la versión base (no corresponde a los nuevos modelos)
+
 # Informe de implementación y verificación
 
 Base: última versión Pixel y Pesadillas; se recuperó la escena tridimensional de Continuidad como base para las mejoras. Los archivos questions.json, core.js, game.js, art.js, nightmares.js, audio.js, conversation.js y style.css se compararon byte a byte con la última versión: idénticos. No se han rediseñado por segunda vez los jefes existentes, que ya son ocho diseños distintos.

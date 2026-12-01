@@ -1,3 +1,9 @@
+# Actualización: estudio 3D integrado (parcial)
+
+Consultar [ESTUDIO-3D.md](ESTUDIO-3D.md) para el estado, los recursos, las pruebas y las limitaciones. Se conserva el juego 2D original.
+
+---
+
 # Nuestra historia — Avance 3D y Pesadillas
 
 ## Ejecutar

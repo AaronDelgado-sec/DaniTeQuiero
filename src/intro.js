@@ -1,7 +1,7 @@
 'use strict';
 // Standalone cinematic layer. All coordinates in a persistent bedroom space.
 window.HistoryIntro = (()=>{
-const names=['window','poster','dream','bedcloth','avatar','contact','chat-1','chat-2','chat-3','shirt-print','butterfly'];let renderer=null,scene=null;
+const names=['window','poster','dream','bedcloth','avatar','contact','chat-1','chat-2','chat-3','shirt-print','butterfly','character-skin','character-hair','character-eye','character-shirt'];let renderer=null,scene=null;
 const src=n=>window.EMBEDDED_ASSETS?.['intro-'+n]||`assets/${n}.${n==='boy'?'png':'jpg'}`;
 const mix=(a,b,t)=>a+(b-a)*t, ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}, lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
 const sub=(a,b)=>a.map((v,i)=>v-b[i]), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm=a=>a.map(v=>v/(Math.hypot(...a)||1));
