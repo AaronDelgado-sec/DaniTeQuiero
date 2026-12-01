@@ -300,6 +300,40 @@ window.DaniClothesAsset=(()=>{let raw=atob('Z2xURgIAAACsYw4AbCQAAEpTT057ImFzc2V0
 window.Bedroom3D=(()=>{
 const {trs,mm,pt,basis,hex,add,sub,mul,unit,cross,sweep}=History3D;const mix=(a,b,t)=>a+(b-a)*t, lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t)),smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const clamp=x=>Math.max(0,Math.min(1,x));
+// Cervical patch: top attachment is sampled from the unchanged cranial mesh
+// along its inferior surface. Units are the character's existing model units.
+const neckAttachmentY=[-0.114376,-0.117737,-0.12104,-0.124697,-0.128676,-0.133046,-0.137706,-0.142467,-0.147152,-0.15156,-0.155399,-0.158602,-0.161128,-0.163125,-0.164527,-0.165464,-0.165804,-0.165464,-0.164529,-0.163125,-0.161134,-0.158604,-0.155401,-0.151562,-0.147156,-0.14248,-0.137713,-0.13305,-0.128688,-0.124698,-0.121032,-0.117718,-0.11436,-0.111481,-0.108321,-0.104918,-0.101321,-0.097696,-0.09437,-0.091097,-0.088321,-0.085889,-0.083902,-0.082217,-0.0809,-0.079873,-0.079145,-0.07868,-0.078563,-0.07868,-0.079145,-0.079873,-0.080899,-0.082214,-0.083901,-0.08588,-0.088317,-0.091083,-0.09437,-0.097695,-0.101328,-0.104932,-0.108368,-0.11153];
+function cervicalMesh(collar,head){
+ const N=64,R=32,rows=[],v=[],idx=[];
+ const transform=(m,p)=>pt(m,p).slice(0,3);
+ for(let j=0;j<=R;j++){
+  const t=j/R, row=[];
+  for(let i=0;i<N;i++){
+   const a=i*2*Math.PI/N,c=Math.cos(a),s=Math.sin(a),front=Math.max(0,s),back=Math.max(0,-s);
+   // Broad buried base; taper at the collar, with front and rear distinct.
+   const A=transform(collar,[.116*c,.210+.012*back,-.008+(s>=0?.091:.092)*s]);
+   const B=transform(collar,[(.079+.004*Math.cos(2*a))*c,.300+.012*back,-.013+(s>=0?.066:.079)*s]);
+   // The submandibular edge slopes upward toward the mastoid/nape.
+   const x=.082*c,z=-.025+(s>=0?.126:.096)*s,y=neckAttachmentY[i];
+   const D=transform(head,[x,y+.020,z]);
+   const C=transform(head,[.077*c,y-.045,z-.006*front+.006*back]);
+   const u=1-t;
+   let p=add(add(mul(A,u*u*u),mul(B,3*u*u*t)),add(mul(C,3*u*t*t),mul(D,t*t*t)));
+   // Subtle paired cervical muscle relief, no sharp bands or exaggerated ridges.
+   const ridge=.0032*Math.sin(Math.PI*t)**2*Math.exp(-(((Math.abs(c)-.66)/.21)**2))*front;
+   p[0]+=Math.sign(c)*ridge*.7;p[2]+=ridge;
+   row.push(p);
+  }rows.push(row);
+ }
+ for(let j=0;j<=R;j++)for(let i=0;i<=N;i++){
+  const k=i%N,p=rows[j][k],du=sub(rows[j][(k+1)%N],rows[j][(k+N-1)%N]),dv=sub(rows[Math.min(R,j+1)][k],rows[Math.max(0,j-1)][k]);
+  const n=unit(cross(dv,du));v.push(...p,...n,i/N,j/R);
+ }
+ for(let j=0;j<R;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;idx.push(a,b,a+1,b,b+1,a+1);}
+ // End caps stay inside garment/skull; they prevent open surfaces when inspected.
+ for(const j of [0,R]){const center=rows[j].reduce((a,p)=>add(a,mul(p,1/N)),[0,0,0]),ci=v.length/8;const n=unit(sub(rows[j][0],rows[j===0?1:R-1][0]));v.push(...center,...n,.5,j/R);for(let i=0;i<N;i++){const a=j*(N+1)+i;idx.push(...(j===0?[ci,a,a+1]:[ci,a+1,a]));}}
+ return {v:new Float32Array(v),idx:new Uint16Array(idx)};
+}
 const gripWrist=[.168,-.195,.021],gripAxis=unit(sub(gripWrist,[.139,-.143,.038]));
 function bendGrip(target){const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),v=new Float32Array(DaniGripAsset.v),ax=cross(gripAxis,target),sin=Math.hypot(...ax),cos=Math.max(-1,Math.min(1,dot(gripAxis,target)));if(sin<1e-6)return DaniGripAsset;let u=mul(ax,1/sin),angle=Math.atan2(sin,cos);function rot(p,a){return add(add(mul(p,Math.cos(a)),mul(cross(u,p),Math.sin(a))),mul(u,dot(u,p)*(1-Math.cos(a))));}for(let i=0;i<v.length;i+=8){let p=sub([v[i],v[i+1],v[i+2]],gripWrist),d=dot(p,gripAxis);if(d<=0)continue;let a=angle*smooth(d/.115);v.set(add(gripWrist,rot(p,a)),i);v.set(unit(rot([v[i+3],v[i+4],v[i+5]],a)),i+3);}return {v,idx:DaniGripAsset.idx};}
 
@@ -377,11 +411,9 @@ chair(z=2.04){let x=1.98;this.rbox([x,.53,z],[.69,.13,.65],'#302b38');this.rbox(
 character(p,yaw,seat,walk,phoneOn,deskPose,press,hideHead,time,pose=null){let base=trs(p,[1,1,1],yaw),skin='#c49474',dark='#29262d',hair='#684630',shirt='#222023',pants='#25242a';let o=(k,at,sz,c,ry=0,rx=0,rz=0,pa=base,tex=null,emit=0,hide=false)=>this.shape(k,at,sz,c,ry,rx,rz,pa,tex,emit,false,hide),limb=(a,b,w,c,d=w)=>{this.rod(a,b,w,c,'round',base,d);};let hipY=pose?.hip??mix(.90,.715,seat),bob=pose?0:Math.sin(time*2.2)*.005,lean=pose?.lean??(.23*seat);let hip=[0,hipY+bob,0],torso=[0,hipY+.25+bob,.12*seat];o('round',hip,[.48,.29,.37],pants);const garment=DaniClothesAsset[0],garmentM=mm(base,trs(torso,[1,1,1],0,lean));this.obj('daniShirt',garmentM,garment.color,this.headTextures[garment.texture]);this.objects.at(-1).dynamic=garment;// Head and neck share a local pivot; bridge the actual collar and skull underside.
 const headPitch=phoneOn?mix(.33,.10,smooth((pose?.store||0)*1.3)):deskPose?.06:lean*.35;
 const headLocal=trs([0,hipY+.742+bob,.015+lean*.48],[1,1,1],0,headPitch),neck=mm(base,headLocal);
-// A neck follows the cervical axis between the collar and the rear skull, not the chin.
-const collarBase=pt(trs(torso,[1,1,1],0,lean),[0,.205,-.015]).slice(0,3);
-const skullBase=pt(headLocal,[0,-.112,-.047]).slice(0,3);
-const neckMid=lerp(collarBase,skullBase,.55);
-this.surface('neckSkin',[collarBase,add(lerp(collarBase,skullBase,.23),[0,0,-.012]),add(neckMid,[0,0,-.010]),lerp(collarBase,skullBase,.82),skullBase],[.108,.096,.081,.078,.084],skin,base,.89,0);
+// The patch blends two local coordinate frames, leaving head and garment unchanged.
+this.obj('neckSkin',base,'#c59474');
+this.objects.at(-1).dynamic=cervicalMesh(trs(torso,[1,1,1],0,lean),headLocal);
 // The reference-derived GLB is loaded once; its real sculpted surfaces replace the old head and painted eyes.
 const blink=Math.max(0,1-Math.abs((time+1.6)%4.7-2.2)/.095);
 for(const part of DaniHeadAsset.parts){this.obj('daniHead_'+part.name,mm(neck,trs([0,0,0],[.585,.54,.56])),part.color,this.headTextures[part.texture]||null,0,hideHead,hideHead);this.objects.at(-1).dynamic=DaniHeadAsset.mesh(part,blink);}

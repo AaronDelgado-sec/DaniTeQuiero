@@ -1,0 +1,9 @@
+'use strict';
+const fs=require('fs'),assert=require('node:assert/strict');global.window=global;
+for(const f of ['webgl3d','character-head','character-grip','character-clothes'])eval(fs.readFileSync('src/'+f+'.js','utf8'));
+eval(fs.readFileSync(process.argv[2],'utf8'));const old=Bedroom3D;eval(fs.readFileSync('src/scene3d.js','utf8'));const newer=Bedroom3D;
+function make(B,m,phase,q){const s=Object.create(B.Scene.prototype);s.objects=[];s.headTextures={};s.character(m.p,m.yaw,m.seat,m.walk,!!m.phone,m.desk>0,phase==='click'?q:0,false,m.time,m);return s.objects;}
+let count=0,minArea=Infinity,minNormal=Infinity,maxNormal=0;for(let phase of ['bed','phoneIn','phoneOut','store','stand','walk','sit','first','monitor','look','click','enter'])for(let i=0;i<=30;i++){
+ let q=i/30,m=newer.motion(phase,q,q*8),a=make(old,m,phase,q),b=make(newer,m,phase,q),n=b.find(o=>o.kind==='neckSkin');assert.deepEqual(a.filter(o=>o.kind!=='neckSkin'),b.filter(o=>o.kind!=='neckSkin'));let {v,idx}=n.dynamic;assert(v.every(Number.isFinite));assert(idx.every(i=>i<v.length/8));for(let k=0;k<v.length;k+=8){let l=Math.hypot(v[k+3],v[k+4],v[k+5]);minNormal=Math.min(minNormal,l);maxNormal=Math.max(maxNormal,l);assert(l>.99&&l<1.01);}for(let k=0;k<idx.length;k+=3){let p=Array.from(v.slice(idx[k]*8,idx[k]*8+3)),r=Array.from(v.slice(idx[k+1]*8,idx[k+1]*8+3)),s=Array.from(v.slice(idx[k+2]*8,idx[k+2]*8+3));let area=Math.hypot(...History3D.cross(History3D.sub(r,p),History3D.sub(s,p)))/2;minArea=Math.min(area,minArea);assert(area>1e-10);}count++;
+ if(phase==='bed'&&i===30)fs.writeFileSync('/tmp/neck-export.json',JSON.stringify({v:[...v],idx:[...idx]}));
+}console.log('PASS',count,'poses: all non-neck objects identical (geometry, transforms, materials); neck triangles nondegenerate, normals unit. min triangle area',minArea,'normal range',minNormal,maxNormal);

@@ -1,0 +1,1 @@
+PASS 372 poses: all non-neck objects identical (geometry, transforms, materials); neck triangles nondegenerate, normals unit. min triangle area 0.000012256441378163508 normal range 0.9999999537276442 1.0000000465882861
