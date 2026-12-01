@@ -7,6 +7,9 @@ La introducción vuelve a usar geometría 3D real, con superficies articuladas c
 
 Controles: Espacio/↑ saltar, doble pulsación doble salto, ambos SHIFT para agacharse, ESC pausa, A/B/C para responder. El chat dura aproximadamente 50 s en reproducción normal; ×1,5 y ×2 lo aceleran. Mantiene pausa, lectura manual y Salir.
 
+## Inicio siempre desde cero
+Cada apertura o recarga comienza en la introducción. No hay guardado de progreso ni de introducción vista; los checkpoints funcionan solo mientras la página está abierta. La configuración privada de respuestas se conserva independientemente. La versión web actualiza su caché; tras publicar, abre con conexión y recarga para recibir los archivos nuevos.
+
 ## Código
 - `src/webgl3d.js`: renderer WebGL 2, mallas y superficies deformables de articulaciones.
 - `src/scene3d.js`: dormitorio, trayectoria, poses, anclajes y personaje.

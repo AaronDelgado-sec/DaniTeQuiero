@@ -23,3 +23,10 @@ Base: última versión Pixel y Pesadillas; se recuperó la escena tridimensional
 - El dormitorio contiene zonas reconstruidas a partir de una sola vista; no es una reproducción exacta de lo no visible. La animación de guardar el teléfono y la interacción con la silla todavía requieren revisión de animación profesional.
 
 No se considera cumplido el prompt maestro al 100 %. Se entrega una base funcional para continuar la mejora sin perder la jugabilidad.
+
+## Corrección sin guardado — 1 de diciembre de 2026
+- Se eliminan las escrituras y lecturas del progreso y del indicador de introducción vista, además del botón de continuar partida. Se conservan las respuestas configuradas y los checkpoints en memoria.
+- `node --check` de game.js, intro.js y sw.js: superado. `node --test tests/core.test.js`: 4 comprobaciones internas superadas (preguntas, validación, temporización y estados).
+- `tests/no_save_memory_test.py`: superado en Chromium con localStorage simulado y rutinas de dibujo desactivadas por restricciones del entorno. Tres documentos nuevos, eliminación de guardados antiguos, introducción activa, ausencia de botón de reanudación, ausencia de guardados durante la partida y pagehide, conservación de una clave ajena.
+- `tests/no_save_test.py`: bloqueado por política de navegación del navegador al servidor HTTP local (ERR_BLOCKED_BY_ADMINISTRATOR). Prueba real de recarga, cierre y reapertura de ambos puntos de entrada y Service Worker en el navegador del usuario pendiente. La antigua prueba completa de navegador también quedó bloqueada por problemas de renderizado y tiempo de ejecución. No se ha revalidado la cinemática 3D.
+- Caché web actualizada a v6, URLs de scripts modificados versionadas y petición de red sin caché HTTP. La versión autónoma se regeneró desde el código fuente actualizado.
