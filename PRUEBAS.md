@@ -1,25 +1,25 @@
-# Edición de continuidad — informe de pruebas y limitaciones
+# Informe de implementación y verificación
 
-## Cambios realizados
-- Nueva referencia de postura: pelvis más próxima al borde de la cama, torso inclinado, cabeza inclinada, manos y móvil orientados hacia los ojos. Se han ajustado proporciones de cabeza, piernas, camiseta y zapatillas. Se conserva el modelo procedural de base: no es una reconstrucción artística exacta.
-- Móvil con geometría y textura de la versión refinada, nuevo encuadre y orientación; la pose del agarre queda congelada durante el tránsito de entrada y salida del chat. Se corrige el plano oscuro por cámara situada dentro del torso. Nueva etapa de guardado del móvil con bloqueo de pantalla y desplazamiento hacia el bolsillo. La oclusión del bolsillo y la liberación de manos son aproximaciones; no existe una simulación completa de tela y bolsillo.
-- Pose de cadera, inclinación, pies y orientación controlada mediante una función temporal. Piernas con cálculo de rodilla mediante IK geométrica aproximada; ruta por segmentos y apoyos alternados durante la caminata. No es un rig con skinning profesional.
-- Interacción con silla: aproximación, giro para alcanzar la silla, desplazamiento de ésta, giro para sentarse, descenso de pelvis, acercamiento al escritorio y colocación gradual de las manos. Primera persona después del descenso. Las alturas nominales del asiento y pelvis están coordinadas. El contacto de mano con silla y los movimientos de ruedas no tienen simulación física integral.
-- Conservación del código 2D (core.js, art.js, audio.js, game.js), preguntas y conversación sin cambios respecto a la versión refinada. Clave de introducción actualizada para reproducirla una vez sin borrar partida.
+Base: última versión Pixel y Pesadillas; se recuperó la escena tridimensional de Continuidad como base para las mejoras. Los archivos questions.json, core.js, game.js, art.js, nightmares.js, audio.js, conversation.js y style.css se compararon byte a byte con la última versión: idénticos. No se han rediseñado por segunda vez los jefes existentes, que ya son ocho diseños distintos.
 
-## Pruebas ejecutadas
-| Prueba | Resultado | Alcance |
-|---|---|---|
-| `node --test tests/core.test.js` | 4 grupos aprobados | Preguntas, claves, distractores, temporizador y exclusión de pausa |
-| `node tests/grip.test.js` | 121 poses, 943074 vértices, distancia mínima positiva ~0.00250 | Vértices de manos contra caja conservadora del teléfono en agarre normal; no cubre toda la animación de guardado ni intersecciones entre triángulos |
-| `node tests/motion.test.js` | 1452 muestras aprobadas | Coordenadas finitas, altura de pies, continuidad de raíz, cadera, orientación y silla en 11 cambios de estado; contacto nominal pelvis/asiento. Se detectó y corrigió un salto de cadera al acabar la caminata. No es un test de colisiones de mallas. |
-| `python tests/scene_probe.py` | Aprobada | Chromium con renderizador de registro: historia de mariposa, 23 mensajes, pausa, salida, llegada a menú y cero tiempo activo. Capturas de mallas en 11 fases exactas. |
-| `python tests/render_egl.py` | Aprobada | GLSL ES 3.00 compilado y enlazado; 11 planos con OpenGL ES 3.2 Mesa llvmpipe, sin error GL. Revisión visual de planos; se corrigió el plano oscuro de la cámara del teléfono. |
-| `python tests/browser_test.py` | Aprobada | Recorrido 2D: 8 jefes, 320 segundos, checkpoints, selección, salto, controles móviles emulados, final; realizada antes del ajuste final de continuidad de cadera, que sólo afecta a scene3d.js. |
-| `python tests/export_glb.py` | Aprobada | GLB de pose estática de dormitorio y personaje reabierto. |
-| WebGL 2 real en Chromium | Bloqueada | getContext('webgl2') devolvió null con SwiftShader y EGL; la reproducción gráfica integrada no se ha podido probar. |
+| Comprobación | Resultado |
+|---|---|
+| `node tests/core.test.js` | 4 pruebas superadas: opciones, claves, intervalos y estados excluidos |
+| `node tests/motion.test.js` | 1452 muestras y 11 límites de estado: raíz, orientación, altura, silla y contacto nominal |
+| `node tests/grip.test.js` | 121 poses, 943074 vértices de las manos; ninguna penetración del volumen principal del móvil detectada |
+| `node tests/surface.test.js` | 372 poses, 4232 mallas dinámicas válidas, 2190144 comparaciones triángulo/caja. Detectó intersección del antebrazo en guardado; corregida y repetida sin incidencias en esas muestras |
+| `python tests/browser_test.py` | Chromium: 10 impactos, checkpoint, 8 jefes, 320 s, final, doble salto y SHIFT. Emulación móvil, configuración y exportación personalizada |
+| `python tests/chat_speed_test.py` | Cambio de velocidades, pausa, 23 entradas en orden; Salir y transferencia al menú con carrera en cero. Renderizador de registro |
+| `python tests/scene_probe.py` | Una ejecución completó la línea temporal, 49,7 s medidos de chat simulado en el tramo del test. La última repetición agotó su tiempo después de medir chat; una prueba separada posterior verificó Salir y MENU |
+| `python tests/render_egl.py` | 11 planos finales mediante OpenGL ES 3.2 Mesa/llvmpipe; shaders compilados y enlazados, sin errores GL reportados |
+| `python tests/export_glb.py` | GLB de una pose reabierto: 116 mallas únicas y 412 instancias |
+| WebGL 2 real en Chromium | Bloqueado: los contextos devolvieron null con ANGLE/SwiftShader y EGL, incluso con sandbox GPU desactivado |
 
-## Criterios pendientes
-No se considera alcanzada la fidelidad profesional de la referencia ni la ausencia total de clipping. El modelo sigue siendo procedural y las poses son aproximadas. No se verificaron colisiones continuas de todas las mallas, todos los contactos de manos, el bolsillo, el apoyo de pies en cada fotograma ni la compresión de la silla. Los planos revisados no sustituyen una reproducción completa a velocidad real. Tampoco se certificaron los 60 FPS, dispositivos físicos, audio perceptual ni la apertura local file://. GLB estático sin rig de estudio. No se han generado los 23 planos solicitados. El menú sobre el monitor sigue siendo una reconstrucción dinámica de la interfaz. Las imágenes 3D son renderizados nativos de las mallas, no capturas de WebGL en navegador.
+## Límites
+- El modelo sigue siendo procedural. El rostro tiene geometría volumétrica y texturas faciales dibujadas; las articulaciones se representan mediante superficies barridas de topología estable y no mediante un rig de producción con pesos de vértices. La comparación artística muestra diferencias significativas con la referencia, especialmente la cara, cabello y manos. El GLB no es un personaje riggeado.
+- El test de superficie emplea una caja conservadora para el cuerpo principal del móvil, reducida 0,2 mm para excluir contactos fronterizos; no cubre el módulo de cámaras, ropa, silla, todos los objetos ni el movimiento continuo entre muestras. La prueba de movimiento verifica coordenadas y continuidad nominal, no todas las colisiones físicas. No certifica ausencia total de clipping ni animaciones realistas.
+- Los ocho jefes de la edición anterior se conservan con sus diseños procedurales y efectos. La progresión del miedo es una intención artística, no una medición objetiva.
+- No se ha comprobado el rendimiento de 60 FPS en hardware físico ni la secuencia completa con WebGL real. Las pruebas de navegador del juego 2D se ejecutan cargando el HTML en memoria, con almacenamiento simulado y tiempo de juego acelerado. No verifican file://, persistencia real del navegador o compatibilidad física móvil.
+- El dormitorio contiene zonas reconstruidas a partir de una sola vista; no es una reproducción exacta de lo no visible. La animación de guardar el teléfono y la interacción con la silla todavía requieren revisión de animación profesional.
 
-No se ha cambiado el contenido privado ni las respuestas. Compartir los archivos únicamente en privado.
+No se considera cumplido el prompt maestro al 100 %. Se entrega una base funcional para continuar la mejora sin perder la jugabilidad.

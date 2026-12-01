@@ -12,7 +12,7 @@ for i,o in enumerate(D['objects']):
  if o['hide']:continue
  key=(o['kind'],tuple(o['color']),o['tex'],o['emit']);name=known.get(key)
  if name is None:
-  name=f"mesh_{len(known)}_{o['kind']}";known[key]=name;v=np.array(meshes[o['kind']]['v']).reshape(-1,8);faces=np.array(meshes[o['kind']]['idx']).reshape(-1,3)
+  name=f"mesh_{len(known)}_{o['kind']}";known[key]=name;g=o.get('dynamic') or meshes[o['kind']];v=np.array(g['v']).reshape(-1,8);faces=np.array(g['idx']).reshape(-1,3)
   color=np.array([*o['color'],1.]);image=None
   if o['tex'] is not None and D['tx'][o['tex']]:image=Image.open(io.BytesIO(base64.b64decode(D['tx'][o['tex']].split(',')[1]))).convert('RGBA')
   mat=trimesh.visual.material.PBRMaterial(baseColorFactor=color,baseColorTexture=image,metallicFactor=0,roughnessFactor=.85,doubleSided=True)

@@ -1,0 +1,3 @@
+PASS Chromium: selección chico, doble salto, pausa, diez colisiones, recuperación, 8 jefes, respuesta incorrecta, recarga checkpoint, 320 s, final, consola sin errores
+PASS Chromium móvil emulado: selección chica, salto táctil
+PASS configuración privada y generación de HTML personalizado con respuestas incorporadas

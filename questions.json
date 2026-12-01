@@ -2,7 +2,7 @@
   {
     "id": 1,
     "title": "El comienzo de nuestra historia",
-    "boss": "El Guardián del Tiempo",
+    "boss": "El Guardián de Piedra",
     "question": "¿Qué día empezamos a salir?",
     "options": [
       "21/10/23",
@@ -17,7 +17,7 @@
   {
     "id": 2,
     "title": "El primer anillo",
-    "boss": "El Señor de la Medianoche",
+    "boss": "El Espantapájaros Maldito",
     "question": "¿A qué hora exacta te di el primer anillo?",
     "options": [
       "22",
@@ -31,7 +31,7 @@
   {
     "id": 3,
     "title": "El primer mensaje",
-    "boss": "El Guardián de los Mensajes",
+    "boss": "La Araña de las Sombras",
     "question": "¿Qué día te escribí el primer mensaje?",
     "options": [
       "18/08",
@@ -45,7 +45,7 @@
   {
     "id": 4,
     "title": "Lo que más me enamora de ti",
-    "boss": "El Protector del Corazón",
+    "boss": "El Caballero Espectral",
     "question": "¿Qué es lo que más me gusta físicamente de ti?",
     "options": [
       "Ojos",
@@ -59,7 +59,7 @@
   {
     "id": 5,
     "title": "Nuestra primera noche juntos",
-    "boss": "El Guardián de los Sueños",
+    "boss": "La Bestia de la Luna Negra",
     "question": "¿Cuándo dormimos juntos por primera vez?",
     "options": [
       "Calpe",
@@ -73,7 +73,7 @@
   {
     "id": 6,
     "title": "Nuestro primer «te quiero»",
-    "boss": "El Guardián de los Recuerdos",
+    "boss": "El Devorador de Pesadillas",
     "question": "¿Dónde te dije «te quiero» por primera vez?",
     "options": [
       "Teléfono",
@@ -87,7 +87,7 @@
   {
     "id": 7,
     "title": "El reto de la puntualidad",
-    "boss": "El Guardián de las Horas",
+    "boss": "El Dragón del Abismo",
     "question": "¿Quién es más impuntual?",
     "options": [
       "Alba",
@@ -100,7 +100,7 @@
   {
     "id": 8,
     "title": "El último recuerdo",
-    "boss": "El Dragón del Amor Eterno",
+    "boss": "La Encarnación de la Pesadilla",
     "question": "¿Dónde perdí la virginidad?",
     "options": [
       "Móstoles",

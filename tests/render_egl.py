@@ -14,7 +14,7 @@ d=getdisplay(None);a=I();b=I();assert init(d,C.byref(a),C.byref(b));assert binda
 def gl(n,r,*args):return C.CFUNCTYPE(r,*args)(getproc(n.encode()))
 funcs={}
 def f(n,r,*args):funcs[n]=gl('gl'+n,r,*args);globals()[n]=funcs[n]
-for n,r,types in [('GetString',C.c_char_p,[U]),('CreateShader',U,[U]),('ShaderSource',None,[U,I,P,P]),('CompileShader',None,[U]),('GetShaderiv',None,[U,U,P]),('GetShaderInfoLog',None,[U,I,P,P]),('CreateProgram',U,[]),('AttachShader',None,[U,U]),('LinkProgram',None,[U]),('GetProgramiv',None,[U,U,P]),('GetProgramInfoLog',None,[U,I,P,P]),('UseProgram',None,[U]),('GetUniformLocation',I,[U,C.c_char_p]),('UniformMatrix4fv',None,[I,I,C.c_ubyte,P]),('Uniform3fv',None,[I,I,P]),('Uniform1i',None,[I,I]),('Uniform1f',None,[I,F]),('GenVertexArrays',None,[I,P]),('BindVertexArray',None,[U]),('GenBuffers',None,[I,P]),('BindBuffer',None,[U,U]),('BufferData',None,[U,C.c_ssize_t,P,U]),('EnableVertexAttribArray',None,[U]),('VertexAttribPointer',None,[U,I,U,C.c_ubyte,I,P]),('GenTextures',None,[I,P]),('BindTexture',None,[U,U]),('TexImage2D',None,[U,I,I,I,I,I,U,U,P]),('TexParameteri',None,[U,U,I]),('ActiveTexture',None,[U]),('GenFramebuffers',None,[I,P]),('BindFramebuffer',None,[U,U]),('FramebufferTexture2D',None,[U,U,U,U,I]),('DrawBuffers',None,[I,P]),('ReadBuffer',None,[U]),('CheckFramebufferStatus',U,[U]),('Enable',None,[U]),('Viewport',None,[I,I,I,I]),('Clear',None,[U]),('ClearColor',None,[F,F,F,F]),('DrawElements',None,[U,I,U,P]),('ReadPixels',None,[I,I,I,I,U,U,P]),('GetError',U,[])]:f(n,r,*types)
+for n,r,types in [('GetString',C.c_char_p,[U]),('CreateShader',U,[U]),('ShaderSource',None,[U,I,P,P]),('CompileShader',None,[U]),('GetShaderiv',None,[U,U,P]),('GetShaderInfoLog',None,[U,I,P,P]),('CreateProgram',U,[]),('AttachShader',None,[U,U]),('LinkProgram',None,[U]),('GetProgramiv',None,[U,U,P]),('GetProgramInfoLog',None,[U,I,P,P]),('UseProgram',None,[U]),('GetUniformLocation',I,[U,C.c_char_p]),('UniformMatrix4fv',None,[I,I,C.c_ubyte,P]),('Uniform3fv',None,[I,I,P]),('Uniform1i',None,[I,I]),('Uniform1f',None,[I,F]),('GenVertexArrays',None,[I,P]),('BindVertexArray',None,[U]),('GenBuffers',None,[I,P]),('BindBuffer',None,[U,U]),('BufferData',None,[U,C.c_ssize_t,P,U]),('EnableVertexAttribArray',None,[U]),('VertexAttribPointer',None,[U,I,U,C.c_ubyte,I,P]),('GenTextures',None,[I,P]),('BindTexture',None,[U,U]),('TexImage2D',None,[U,I,I,I,I,I,U,U,P]),('TexParameteri',None,[U,U,I]),('ActiveTexture',None,[U]),('GenFramebuffers',None,[I,P]),('BindFramebuffer',None,[U,U]),('FramebufferTexture2D',None,[U,U,U,U,I]),('DrawBuffers',None,[I,P]),('ReadBuffer',None,[U]),('CheckFramebufferStatus',U,[U]),('Enable',None,[U]),('Disable',None,[U]),('Viewport',None,[I,I,I,I]),('Clear',None,[U]),('ClearColor',None,[F,F,F,F]),('DrawElements',None,[U,I,U,P]),('ReadPixels',None,[I,I,I,I,U,U,P]),('GetError',U,[])]:f(n,r,*types)
 print('Native GL:',GetString(0x1F02),GetString(0x1F01),flush=True)
 def gen(fn):x=U();fn(1,C.byref(x));return x.value
 def program(v,fr):
@@ -44,14 +44,23 @@ def texture(im=None):
 shadow=gen(GenTextures);BindTexture(0x0DE1,shadow);TexImage2D(0x0DE1,0,0x81A6,1024,1024,0,0x1902,0x1405,None)
 for k,v in [(0x2801,0x2600),(0x2800,0x2600),(0x2802,0x812F),(0x2803,0x812F)]:TexParameteri(0x0DE1,k,v)
 fb=gen(GenFramebuffers);BindFramebuffer(0x8D40,fb);FramebufferTexture2D(0x8D40,0x8D00,0x0DE1,shadow,0);DrawBuffers(1,ints(0));ReadBuffer(0);assert CheckFramebufferStatus(0x8D40)==0x8CD5;Enable(0x0B71)
+def dynamic_vao(m):
+ vao=gen(GenVertexArrays);BindVertexArray(vao);v=np.array(m['v'],dtype='float32');i=np.array(m['idx'],dtype='uint16');vb=gen(GenBuffers);BindBuffer(0x8892,vb);BufferData(0x8892,v.nbytes,v.ctypes.data,0x88E4)
+ for idx,n,off in [(0,3,0),(1,3,12),(2,2,24)]:EnableVertexAttribArray(idx);VertexAttribPointer(idx,n,0x1406,0,32,P(off))
+ ib=gen(GenBuffers);BindBuffer(0x8893,ib);BufferData(0x8893,i.nbytes,i.ctypes.data,0x88E4);return vao,len(i)
 for path in sorted((root/'capturas').glob('3d-*.json')):
- D=json.loads(path.read_text());cam=D['cam'];objects=D['objects'];ActiveTexture(0x84C0);tex=[texture(Image.open(io.BytesIO(base64.b64decode(v.split(',')[1])))) if v else texture() for v in D['tx']];white=texture();vp=(persp(cam['fov'],W/H)@view(cam['p'],cam['t'])).T
+ D=json.loads(path.read_text());cam=D['cam'];objects=D['objects'];
+ for o in objects:
+  if o.get('dynamic'):vaos[o['kind']]=dynamic_vao(o['dynamic'])
+ ActiveTexture(0x84C0);tex=[texture(Image.open(io.BytesIO(base64.b64decode(v.split(',')[1])))) if v else texture() for v in D['tx']];white=texture();vp=(persp(cam['fov'],W/H)@view(cam['p'],cam['t'])).T
  BindFramebuffer(0x8D40,fb);Viewport(0,0,1024,1024);Clear(0x100);UseProgram(dp);matrix(dp,'VP',lvp)
  for o in objects:
   if o['noShadow'] or o['kind']=='plane':continue
   vao,n=vaos[o['kind']];BindVertexArray(vao);matrix(dp,'M',o['m']);DrawElements(4,n,0x1403,None)
  BindFramebuffer(0x8D40,0);Viewport(0,0,W,H);ClearColor(.09,.08,.14,1);Clear(0x4100);UseProgram(pr);matrix(pr,'VP',vp);matrix(pr,'LVP',lvp);vec(pr,'phone',D['phone'] or [0,0,0]);Uniform1f(loc(pr,'phonePower'),.15 if D['phone'] else 0);ActiveTexture(0x84C1);BindTexture(0x0DE1,shadow);Uniform1i(loc(pr,'shadow'),1);Uniform1i(loc(pr,'tex'),0);ActiveTexture(0x84C0)
- for o in objects:
+ for o in sorted(objects,key=lambda o:bool(o.get('screenOverlay'))):
   if o['hide']:continue
+  if o.get('screenOverlay'): Disable(0x0B71)
+  else: Enable(0x0B71)
   vao,n=vaos[o['kind']];BindVertexArray(vao);matrix(pr,'M',o['m']);vec(pr,'color',o['color']);Uniform1i(loc(pr,'textured'),int(o['tex'] is not None));Uniform1f(loc(pr,'emit'),o['emit']);BindTexture(0x0DE1,tex[o['tex']] if o['tex'] is not None else white);DrawElements(4,n,0x1403,None)
- data=np.zeros((H,W,4),dtype='uint8');ReadPixels(0,0,W,H,0x1908,0x1401,data.ctypes.data);err=GetError();assert not err,hex(err);Image.fromarray(data[::-1]).convert('RGB').save(path.with_suffix('.png'));print('Rendered',path.name,len(objects),'meshes; no GL errors',flush=True)
+ Enable(0x0B71);data=np.zeros((H,W,4),dtype='uint8');ReadPixels(0,0,W,H,0x1908,0x1401,data.ctypes.data);err=GetError();assert not err,hex(err);Image.fromarray(data[::-1]).convert('RGB').save(path.with_suffix('.png'));print('Rendered',path.name,len(objects),'meshes; no GL errors',flush=True)

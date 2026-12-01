@@ -5,7 +5,7 @@ html=(root/'index.html').read_text()
 html=html.replace('<link rel="stylesheet" href="src/style.css">','<style>'+ (root/'src/style.css').read_text()+'</style>')
 assets={n:'data:image/png;base64,'+base64.b64encode((root/f'assets/{n}-sprites.png').read_bytes()).decode() for n in ('chica','chico')}
 for f in (root/'assets').iterdir():
- if f.suffix=='.jpg' or f.name=='boy.png':
+ if f.suffix=='.jpg' or f.name=='boy.png' or f.stem.startswith('sprite-') or f.stem=='sit-pose':
   assets['intro-'+f.stem]='data:image/'+('jpeg' if f.suffix=='.jpg' else 'png')+';base64,'+base64.b64encode(f.read_bytes()).decode()
 embedded='<script>window.EMBEDDED_QUESTIONS='+json.dumps(json.loads((root/'questions.json').read_text()),ensure_ascii=False).replace('</','<\\/')+';window.EMBEDDED_ASSETS='+json.dumps(assets)+';</script>'
 html=html.replace('<script src="src/core.js"></script>',embedded+'<script src="src/core.js"></script>')
