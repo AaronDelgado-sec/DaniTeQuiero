@@ -1,0 +1,9 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');global.window=global;eval(fs.readFileSync('src/webgl3d.js','utf8'));eval(fs.readFileSync('src/scene3d.js','utf8'));
+const {motion,kneeIK}=Bedroom3D;let count=0;const len=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+const phases=['bed','phoneIn','phoneOut','store','stand','walk','sit','first','monitor','look','click','enter'];
+for(const phase of phases)for(let i=0;i<=120;i++){let p=motion(phase,i/120,8*i/120);assert(p.p.every(Number.isFinite));assert(Number.isFinite(p.yaw));for(let f of p.feet){assert(f.every(Number.isFinite));assert(f[1]>=.0999);let k=kneeIK([f[0]<0?-.145:.145,p.hip-.045,0],f);assert(k.every(Number.isFinite));}count++;}
+// Check character root, chair, yaw, and hip continuity at scene boundaries.
+for(let [a,b] of [['bed','phoneIn'],['phoneIn','phoneOut'],['phoneOut','store'],['store','stand'],['stand','walk'],['walk','sit'],['sit','first'],['first','monitor'],['monitor','look'],['look','click'],['click','enter']]){let x=motion(a,1,8),y=motion(b,0,0);assert(len(x.p,y.p)<.001,`${a} -> ${b} root`);assert(Math.abs(x.hip-y.hip)<.002,`${a} -> ${b} hip`);assert(Math.abs(x.chair-y.chair)<.001,`${a} -> ${b} chair`);assert(Math.abs(Math.atan2(Math.sin(x.yaw-y.yaw),Math.cos(x.yaw-y.yaw)))<.001,`${a} -> ${b} yaw`);}
+assert.equal(motion('sit',0,0).seat,0);assert.equal(motion('sit',1,8).seat,1);assert.equal(motion('sit',1,8).desk,1);assert(Math.abs(motion('sit',1,8).hip-.145-.595)<.006);assert(motion('sit',.32,2.5).chair>2.30);assert(Math.abs(motion('sit',1,8).chair-2.04)<.001);
+console.log(`PASS ${count} muestras de pose: coordenadas finitas, altura de pies, continuidad de raíz, cadera, orientación y silla en 11 cambios de estado; contacto nominal pelvis/asiento. No certifica colisiones de mallas ni movimiento físico.`);
